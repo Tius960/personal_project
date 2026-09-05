@@ -1,58 +1,80 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 📚 Sistem Informasi Perpustakaan Sekolah
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi manajemen perpustakaan sekolah berbasis web, dibangun dengan **Laravel** — mencakup manajemen anggota, katalog buku, transaksi peminjaman dengan stok otomatis, pencatatan kunjungan, hingga cetak kartu anggota. Dirancang untuk 3 peran pengguna: **Admin**, **Kepala Sekolah**, dan **Siswa**.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## ✨ Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### 🧑‍💼 Admin & Kepala Sekolah
+- **CRUD Anggota** lengkap (tambah, edit, hapus)
+- **Cetak Kartu Anggota** langsung dari sistem (per anggota atau massal)
+- **Kelola Buku** — CRUD penuh via Laravel resource controller
+- **Kelola Peminjaman** — mencatat transaksi pinjam dengan validasi stok buku otomatis (jumlah pinjam tidak bisa melebihi stok tersedia)
+- **Kelola Kunjungan** — pencatatan siapa saja yang berkunjung ke perpustakaan
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 🎓 Siswa
+- Melihat katalog buku yang tersedia
+- Mengajukan peminjaman buku secara mandiri
+- Melihat **riwayat peminjaman** sendiri
+- Mencatat kunjungan pribadi ke perpustakaan
 
-## Learning Laravel
+### ⚙️ Logika Bisnis Otomatis
+- **ID transaksi auto-generate** dengan format berurutan (contoh: `PIJ001`, `PIJ002`, dst) lewat trait `IdGenerator` yang reusable di berbagai modul
+- **Tanggal pengembalian otomatis** dihitung +7 hari dari tanggal pinjam
+- **Validasi stok real-time** — buku dengan stok 0 tidak muncul di form peminjaman
+- **Role-based access** — endpoint admin (seperti input peminjaman) hanya bisa diakses oleh sesi dengan role `admin` atau `kepala_sekolah`
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 🗄️ Struktur Data
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+| Model | Fungsi |
+|---|---|
+| `Anggota` | Data anggota perpustakaan |
+| `Siswa` | Data siswa (terhubung ke Anggota) |
+| `Admin`, `KepalaSekolah` | Akun pengelola sistem |
+| `Buku` | Katalog buku & stok |
+| `Peminjaman` + `DetailPinjam` | Transaksi peminjaman & detail item yang dipinjam |
+| `Kunjungan` | Log kunjungan ke perpustakaan |
 
-## Agentic Development
+Relasi `Peminjaman::with('anggota.siswa', 'buku', 'detail')` menunjukkan desain data yang saling terhubung antar entitas — anggota, siswa, buku, dan detail transaksi diambil dalam satu query eager-loaded untuk efisiensi.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Tools |
+|---|---|
+| Backend | Laravel (PHP) |
+| Database | MySQL |
+| Autentikasi | Session-based custom role (`admin`, `kepala_sekolah`, `siswa`) |
+| Cetak dokumen | Kartu anggota (print-ready view) |
+
+---
+
+## 🚀 Cara Menjalankan
 
 ```bash
-composer require laravel/boost --dev
+composer install
+cp .env.example .env
+php artisan key:generate
 
-php artisan boost:install
+php artisan migrate
+
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## 💡 Potensi Pengembangan
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- Tambahkan **notifikasi jatuh tempo** (denda/reminder otomatis saat lewat 7 hari)
+- **Laporan/rekap** peminjaman & kunjungan dalam bentuk PDF atau Excel
+- **Barcode/QR Code** pada kartu anggota untuk mempercepat proses peminjaman
+- Migrasi autentikasi dari session role manual ke **Laravel Guard/Middleware** bawaan untuk keamanan lebih baik
+- API terpisah agar bisa diakses dari aplikasi mobile perpustakaan
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+*Dibangun sebagai studi kasus sistem informasi sekolah — menunjukkan kemampuan merancang relasi data antar-entitas, business logic otomatis (stok & jatuh tempo), dan role-based workflow dengan Laravel.*
